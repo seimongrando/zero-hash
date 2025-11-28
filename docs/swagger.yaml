@@ -1,0 +1,302 @@
+definitions:
+  exchange.Deposit:
+    description: Used to add funds to a user’s Account. The deposit amount must be
+      greater than 0. The deposit amount must not exceed the exchange’s maximum transfer
+      amount limit.
+    properties:
+      amount:
+        type: number
+    type: object
+  exchange.Transactions:
+    description: Used to report transaction volumes per Exchange for each
+    properties:
+      exchange_id:
+        type: string
+      total_amount:
+        type: number
+      transaction_count:
+        type: integer
+    type: object
+  exchange.Withdraw:
+    description: Used to withdraw a specific amount from the users’ balance. The withdrawal
+      amount must be greater than 0. The withdrawal amount must not exceed the exchange’s
+      maximum transfer amount limit. The withdrawal amount must not exceed the Account’s
+      current balance.
+    properties:
+      amount:
+        type: number
+    type: object
+  internal_api_http_handlers_exchange.Account:
+    description: Used to create Account in the system. Each Account represents a single
+      user's Account in a specific exchange.
+    properties:
+      user_id:
+        type: string
+    type: object
+  internal_api_http_handlers_exchange.Exchange:
+    description: 'Used to create exchanges in the system. Name: The name of the Exchange.
+      Minimum age: The minimum age required for users to sign up in the Exchange (eg.
+      18). Maximum transfer amount: The maximum transfer amount allowed per transaction
+      (eg.'
+    properties:
+      maximum_transfer_amount:
+        type: number
+      minimum_age:
+        type: integer
+      name:
+        type: string
+    type: object
+  internal_api_http_handlers_user.User:
+    description: 'Used to create User in the system. Username: The User''s login (unique).
+      Date of birth: The User’s date of birth. Document number: An unique document
+      number.'
+    properties:
+      date_of_birth:
+        type: string
+      document_number:
+        type: string
+      username:
+        type: string
+    type: object
+  user.Balance:
+    description: Used to retrieve the balances an individual User holds across all
+    properties:
+      summary:
+        items:
+          $ref: '#/definitions/user.BalanceSummary'
+        type: array
+      total_balance:
+        type: number
+    type: object
+  user.BalanceSummary:
+    description: Used to describe individual details
+    properties:
+      accountID:
+        type: string
+      balance:
+        type: number
+      exchange_id:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/exchanges:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exchange payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api_http_handlers_exchange.Exchange'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api_http_handlers_exchange.Exchange'
+        "400":
+          description: data validation
+          schema:
+            type: string
+      summary: Create a new Exchange
+      tags:
+      - exchanges
+  /v1/exchanges/{exchange_id}/accounts/{account_id}/deposits:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exchange ID
+        in: path
+        name: exchange_id
+        required: true
+        type: string
+      - description: Account ID
+        in: path
+        name: account_id
+        required: true
+        type: string
+      - description: Deposit payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/exchange.Deposit'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/exchange.Deposit'
+        "400":
+          description: data validation
+          schema:
+            type: string
+      summary: Deposit used to add funds to a user’s Account.
+      tags:
+      - exchanges
+  /v1/exchanges/{exchange_id}/accounts/{account_id}/withdraws:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exchange ID
+        in: path
+        name: exchange_id
+        required: true
+        type: string
+      - description: Account ID
+        in: path
+        name: account_id
+        required: true
+        type: string
+      - description: Withdraw payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/exchange.Withdraw'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/exchange.Withdraw'
+        "400":
+          description: data validation
+          schema:
+            type: string
+      summary: Used to withdraw a specific amount from the users’ balance.
+      tags:
+      - accounts
+  /v1/exchanges/{id}/accounts:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exchange ID
+        in: path
+        name: exchange_id
+        required: true
+        type: string
+      - description: Account payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api_http_handlers_exchange.Account'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api_http_handlers_exchange.Account'
+        "400":
+          description: data validation
+          schema:
+            type: string
+      summary: Create a new Account
+      tags:
+      - exchanges
+  /v1/exchanges/transactions:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Start date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        required: true
+        type: string
+      - description: End date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/exchange.Transactions'
+            type: array
+        "400":
+          description: Invalid parameters
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Exchange not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Transaction used to report transaction volumes per Exchange for each
+      tags:
+      - exchanges
+  /v1/users:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api_http_handlers_user.User'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api_http_handlers_user.User'
+        "400":
+          description: data validation
+          schema:
+            type: string
+      summary: Create a new User
+      tags:
+      - users
+  /v1/users/{id}/balances:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.Balance'
+        "400":
+          description: data validation
+          schema:
+            type: string
+        "404":
+          description: not found
+          schema:
+            type: string
+      summary: Balance used to retrieve the balances an individual User holds across
+        all
+      tags:
+      - users
+swagger: "2.0"
